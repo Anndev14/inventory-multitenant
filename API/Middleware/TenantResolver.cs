@@ -12,8 +12,8 @@ namespace API.Middleware
             {
                 await tenantContextService.SetTenantAsync(tenantFromHeader);
             }
-
-            await _next(context);
+ 
+            await _next(context);  
         }
     }
 }

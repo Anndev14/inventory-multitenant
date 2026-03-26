@@ -1,0 +1,52 @@
+[
+  {
+    "id": "TC001",
+    "title": "post api v1 tenants create tenant with isolated database",
+    "description": "Verify that a new tenant can be created with the isolated database option by sending a POST request to /api/v1/tenants with valid tenant data including the isolated flag set to true. Expect a 201 response with the created tenant details."
+  },
+  {
+    "id": "TC002",
+    "title": "get api v1 tenants list all tenants",
+    "description": "Verify that a GET request to /api/v1/tenants returns a 200 response with a list of all tenants including their id and name."
+  },
+  {
+    "id": "TC003",
+    "title": "get api v1 tenants get tenant by id",
+    "description": "Verify that a GET request to /api/v1/tenants/{tenantId} returns the tenant details for the specified tenantId with a 200 response if the tenant exists, or a 400 response if the tenant is not found."
+  },
+  {
+    "id": "TC004",
+    "title": "delete api v1 tenants delete tenant and isolated database",
+    "description": "Verify that a DELETE request to /api/v1/tenants/{tenantId} deletes the tenant and its isolated database if applicable, returning a 200 success message. If the tenant does not exist, expect a 400 not found response."
+  },
+  {
+    "id": "TC005",
+    "title": "post api v1 user register new user with tenant header",
+    "description": "Verify that a new user can be registered for a tenant by sending a POST request to /api/v1/user/register with the tenant header and valid user data. Expect a 200 response with user details and a JWT token."
+  },
+  {
+    "id": "TC006",
+    "title": "post api v1 user login with valid credentials",
+    "description": "Verify that a user can login by sending a POST request to /api/v1/user/login with the tenant header and valid credentials. Expect a 200 response with user details and a JWT token."
+  },
+  {
+    "id": "TC007",
+    "title": "get api v1 user emailexists check email existence",
+    "description": "Verify that a GET request to /api/v1/user/emailexists with tenant and authorization headers and an email query parameter returns 200 with true if the email exists."
+  },
+  {
+    "id": "TC008",
+    "title": "get api v1 user allusers admin access",
+    "description": "Verify that an admin user can retrieve all users for the tenant by sending a GET request to /api/v1/user/allusers with tenant and admin authorization headers. Expect a 200 response with a list of users."
+  },
+  {
+    "id": "TC009",
+    "title": "post api v1 products create product with valid references",
+    "description": "Verify that a product can be created for the tenant by sending a POST request to /api/v1/products with tenant and authorization headers and valid product data including valid categoryId, brandId, and supplierId. Expect a 201 response with the created product."
+  },
+  {
+    "id": "TC010",
+    "title": "post api v1 inventorymovements create input movement increases stock",
+    "description": "Verify that creating an inventory movement of type Input increases the product stock by sending a POST request to /api/v1/inventorymovements with tenant and authorization headers and valid movement data. Expect a 201 response with the inventory movement details and updated product quantity."
+  }
+]

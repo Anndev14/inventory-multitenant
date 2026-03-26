@@ -1,0 +1,20 @@
+{
+  "status": "commited",
+  "type": "backend",
+  "scope": "codebase",
+  "localEndpoint": "http://localhost:5001",
+  "backendAuthType": "Bearer token",
+  "backendCredential": "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFuZGVyakBleGFtcGxlLmNvbSIsInVuaXF1ZV9uYW1lIjoiYW5kZXJqIiwicm9sZSI6IkFkbWluIiwibmJmIjoxNzc0MjA4MTU4LCJleHAiOjE3NzQ4MTI5NTgsImlhdCI6MTc3NDIwODE1OCwiaXNzIjoiaHR0cHM6Ly9sb2NhbGhvc3Q6NTAwMSIsImF1ZCI6Imh0dHBzOi8vbG9jYWxob3N0OjUwMDEifQ.kTKRfu3BDHyUxlJWjmb1WHASiwqGju-L6ozIl8ANs7Nyb07pzWG9td2dehgRHEl6K1_u1SG92nx7ULK_2-36nA",
+  "executionArgs": {
+    "projectName": "inventory-multitenant",
+    "projectPath": "/Users/andersonfrias/Documents/workspace/inventory-multitenant",
+    "testIds": [],
+    "additionalInstruction": "This is a multi-tenant ASP.NET Core 8 API. Every request to authenticated endpoints MUST include the \"tenant\" header (lowercase) with the tenant ID (e.g., \"tenant: company_1\"). All CRUD endpoints require JWT Bearer token in the Authorization header. Test tenant isolation: create two tenants (e.g., tenant_a and tenant_b), register a user in each, create data in tenant_a, then verify that tenant_b cannot see tenant_a's data. The base URL is https://localhost:5001. Use -k flag with curl to skip SSL verification. Tenant creation: POST /api/v1/tenants with body {\"id\": \"tenant_a\", \"name\": \"Tenant A\", \"isolated\": false}. User registration: POST /api/v1/user/register with header \"tenant: tenant_a\" and body {\"userName\": \"user1\", \"email\": \"user1@test.com\", \"password\": \"Test@1234!\"}. Login: POST /api/v1/user/login. The JWT token is returned in the \"token\" field of the response.",
+    "serverMode": "production",
+    "envs": {
+      "API_KEY": "sk-user-6zhGD01X5p39jzcK9BumTghPNetLL_vdh5dsoEdiQF0MGL8BjtlfmHpAODFEL69BJVx4CQr3Q8S4De2I8j8pyOuO1tik6QwCtvQrVUO6nw1iVUA8wy7XFDUZMWo68d-7dyw"
+    }
+  },
+  "serverPort": 51504,
+  "proxy": "http://3da1434c-7e5a-4fea-bca2-3da288f0c62a:XypBhlsvMGoTqXUX8nCSnLW38OM7PNL6@tun.testsprite.com:8080"
+}

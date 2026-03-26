@@ -1,6 +1,6 @@
 services:
   sql:
-    image: mcr.microsoft.com/mssql/server:2022-latest
+    image: mcr.microsoft.com/mssql/server:2019-latest
     platform: linux/amd64
     environment:
       ACCEPT_EULA: "1"

@@ -17,11 +17,8 @@ namespace API.Extensions
 
             if (tenantDbContext.Database.GetPendingMigrations().Any())
             {
-                Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine("Applying BaseDb Migrations.");
-                Console.ResetColor();
                 tenantDbContext.Database.Migrate(); // apply migrations on baseDbContext
-            }
+            } 
 
             // Retrieve all tenants from the base tenant database.
             List<Tenant> tenantList = tenantDbContext.Tenants.ToList();
@@ -41,9 +38,6 @@ namespace API.Extensions
                 // Check and apply pending migrations for the tenant database.
                 if (applicationDbContext.Database.GetPendingMigrations().Any())
                 {
-                    Console.ForegroundColor = ConsoleColor.Blue;
-                    Console.WriteLine($"Applying migrations for tenant with ID '{tenant.Id}'.");
-                    Console.ResetColor();
                     applicationDbContext.Database.Migrate();
                 }
             }

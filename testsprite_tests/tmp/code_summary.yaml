@@ -1,0 +1,419 @@
+version: "2"
+type: backend
+tech_stack:
+  - language: C# (.NET 8)
+  - framework: ASP.NET Core 8 Web API
+  - database: SQL Server 2019 (via EF Core 8)
+  - auth: ASP.NET Identity + JWT Bearer
+  - orm: Entity Framework Core 8
+  - multi_tenancy: Custom TenantResolver middleware with per-request tenant header
+features:
+  - name: Tenant Management
+    description: Create, list, retrieve, and delete tenants. Tenants are isolated via TenantId on all entities.
+    files:
+      - API/Controllers/TenantsController.cs
+      - API/Entities/Tenant.cs
+      - API/Services/TenantService.cs
+      - API/Data/TenantDbContext.cs
+    endpoints:
+      - method: POST
+        path: /api/v1/tenants
+        description: Create a new tenant
+        auth_required: false
+        request_schema:
+          body:
+            name: string
+            id: string
+        response_schema:
+          "200": Tenant
+          "400": Tenant already exists
+      - method: GET
+        path: /api/v1/tenants
+        description: List all tenants
+        auth_required: false
+        response_schema:
+          "200": Tenant[]
+      - method: GET
+        path: /api/v1/tenants/{tenantId}
+        description: Get tenant by ID
+        auth_required: false
+        response_schema:
+          "200": Tenant
+          "404": Not found
+      - method: DELETE
+        path: /api/v1/tenants/{tenantId}
+        description: Delete a tenant by ID
+        auth_required: false
+        response_schema:
+          "200": Success
+          "404": Not found
+    depends_on: []
+
+  - name: User Authentication
+    description: Register users scoped to a tenant and login to receive a JWT token.
+    files:
+      - API/Controllers/UserController.cs
+      - API/Entities/AppUser.cs
+      - API/Services/TokenService.cs
+    endpoints:
+      - method: POST
+        path: /api/v1/user/register
+        description: Register a new user under the tenant specified in the tenant header. First user becomes Admin, subsequent users become Member.
+        auth_required: false
+        request_schema:
+          headers:
+            tenant: string
+          body:
+            username: string
+            email: string
+            password: string
+        response_schema:
+          "200": UserDto with JWT token
+          "400": Validation error or user already exists
+      - method: POST
+        path: /api/v1/user/login
+        description: Authenticate a user and return a JWT token
+        auth_required: false
+        request_schema:
+          headers:
+            tenant: string
+          body:
+            email: string
+            password: string
+        response_schema:
+          "200": UserDto with JWT token
+          "401": Unauthorized
+      - method: GET
+        path: /api/v1/user/emailexists
+        description: Check if an email already exists (Admin/UserAdmin only)
+        auth_required: true
+        response_schema:
+          "200": boolean
+      - method: GET
+        path: /api/v1/user/allusers
+        description: List all users for the current tenant (Admin only)
+        auth_required: true
+        response_schema:
+          "200": UserDto[]
+      - method: DELETE
+        path: /api/v1/user/{userId}
+        description: Delete a user by ID (Admin only)
+        auth_required: true
+        response_schema:
+          "200": Success
+          "404": Not found
+    depends_on:
+      - Tenant Management
+
+  - name: Product Management
+    description: CRUD operations for products, isolated by TenantId
+    files:
+      - API/Controllers/ProductsController.cs
+      - API/Entities/Product.cs
+    endpoints:
+      - method: POST
+        path: /api/v1/products
+        description: Create a new product for the current tenant
+        auth_required: true
+        request_schema:
+          headers:
+            tenant: string
+            Authorization: Bearer token
+          body:
+            name: string
+            description: string
+            price: number
+            quantity: integer
+            brandId: integer
+            categoryId: integer
+            supplierId: integer
+        response_schema:
+          "200": Product
+          "400": Validation error
+      - method: GET
+        path: /api/v1/products
+        description: List all products for the current tenant
+        auth_required: true
+        response_schema:
+          "200": Product[]
+      - method: GET
+        path: /api/v1/products/{id}
+        description: Get product by ID (tenant-scoped)
+        auth_required: true
+        response_schema:
+          "200": Product
+          "404": Not found
+      - method: PUT
+        path: /api/v1/products/{id}
+        description: Update a product (tenant-scoped)
+        auth_required: true
+        response_schema:
+          "200": Product
+          "404": Not found
+      - method: DELETE
+        path: /api/v1/products/{id}
+        description: Delete a product (tenant-scoped)
+        auth_required: true
+        response_schema:
+          "200": Success
+          "404": Not found
+    depends_on:
+      - User Authentication
+      - Brand Management
+      - Category Management
+      - Supplier Management
+
+  - name: Warehouse Management
+    description: CRUD operations for warehouses, isolated by TenantId
+    files:
+      - API/Controllers/WarehouseController.cs
+      - API/Entities/Warehouse.cs
+    endpoints:
+      - method: POST
+        path: /api/v1/warehouse
+        description: Create a new warehouse for the current tenant
+        auth_required: true
+        request_schema:
+          headers:
+            tenant: string
+            Authorization: Bearer token
+          body:
+            name: string
+            location: string
+        response_schema:
+          "200": Warehouse
+          "400": Validation error
+      - method: GET
+        path: /api/v1/warehouse
+        description: List all warehouses for the current tenant
+        auth_required: true
+        response_schema:
+          "200": Warehouse[]
+      - method: GET
+        path: /api/v1/warehouse/{id}
+        description: Get warehouse by ID (tenant-scoped)
+        auth_required: true
+        response_schema:
+          "200": Warehouse
+          "404": Not found
+      - method: PUT
+        path: /api/v1/warehouse/{id}
+        description: Update a warehouse (tenant-scoped)
+        auth_required: true
+        response_schema:
+          "200": Warehouse
+          "404": Not found
+      - method: DELETE
+        path: /api/v1/warehouse/{id}
+        description: Delete a warehouse (tenant-scoped)
+        auth_required: true
+        response_schema:
+          "200": Success
+          "404": Not found
+    depends_on:
+      - User Authentication
+
+  - name: Inventory Movement Management
+    description: Record and manage inventory movements (Input/Output) with automatic stock quantity updates, isolated by TenantId
+    files:
+      - API/Controllers/InventoryMovementsController.cs
+      - API/Entities/InventoryMovement.cs
+    endpoints:
+      - method: POST
+        path: /api/v1/inventorymovements
+        description: Record a new inventory movement (Input increases stock, Output decreases stock)
+        auth_required: true
+        request_schema:
+          headers:
+            tenant: string
+            Authorization: Bearer token
+          body:
+            productId: integer
+            warehouseId: integer
+            quantity: integer
+            movementType: string
+            notes: string
+        response_schema:
+          "200": InventoryMovement
+          "400": Validation error
+      - method: GET
+        path: /api/v1/inventorymovements
+        description: List all inventory movements for the current tenant
+        auth_required: true
+        response_schema:
+          "200": InventoryMovement[]
+      - method: GET
+        path: /api/v1/inventorymovements/{id}
+        description: Get inventory movement by ID (tenant-scoped)
+        auth_required: true
+        response_schema:
+          "200": InventoryMovement
+          "404": Not found
+      - method: PUT
+        path: /api/v1/inventorymovements/{id}
+        description: Update an inventory movement with stock reversal logic
+        auth_required: true
+        response_schema:
+          "200": InventoryMovement
+          "404": Not found
+    depends_on:
+      - User Authentication
+      - Product Management
+      - Warehouse Management
+
+  - name: Supplier Management
+    description: CRUD operations for suppliers, isolated by TenantId
+    files:
+      - API/Controllers/SuppliersController.cs
+      - API/Entities/Supplier.cs
+    endpoints:
+      - method: POST
+        path: /api/v1/suppliers
+        description: Create a new supplier for the current tenant
+        auth_required: true
+        request_schema:
+          headers:
+            tenant: string
+            Authorization: Bearer token
+          body:
+            name: string
+            contactEmail: string
+            phone: string
+        response_schema:
+          "200": Supplier
+          "400": Validation error
+      - method: GET
+        path: /api/v1/suppliers
+        description: List all suppliers for the current tenant
+        auth_required: true
+        response_schema:
+          "200": Supplier[]
+      - method: GET
+        path: /api/v1/suppliers/{id}
+        description: Get supplier by ID (tenant-scoped)
+        auth_required: true
+        response_schema:
+          "200": Supplier
+          "404": Not found
+      - method: PUT
+        path: /api/v1/suppliers/{id}
+        description: Update a supplier (tenant-scoped)
+        auth_required: true
+        response_schema:
+          "200": Supplier
+          "404": Not found
+      - method: DELETE
+        path: /api/v1/suppliers/{id}
+        description: Delete a supplier (tenant-scoped)
+        auth_required: true
+        response_schema:
+          "200": Success
+          "404": Not found
+    depends_on:
+      - User Authentication
+
+  - name: Brand Management
+    description: CRUD operations for brands, isolated by TenantId
+    files:
+      - API/Controllers/BrandsController.cs
+      - API/Entities/Brand.cs
+    endpoints:
+      - method: POST
+        path: /api/v1/brands
+        description: Create a new brand for the current tenant
+        auth_required: true
+        request_schema:
+          headers:
+            tenant: string
+            Authorization: Bearer token
+          body:
+            name: string
+        response_schema:
+          "200": Brand
+          "400": Validation error
+      - method: GET
+        path: /api/v1/brands
+        description: List all brands for the current tenant
+        auth_required: true
+        response_schema:
+          "200": Brand[]
+      - method: GET
+        path: /api/v1/brands/{id}
+        description: Get brand by ID (tenant-scoped)
+        auth_required: true
+        response_schema:
+          "200": Brand
+          "404": Not found
+      - method: PUT
+        path: /api/v1/brands/{id}
+        description: Update a brand (tenant-scoped)
+        auth_required: true
+        response_schema:
+          "200": Brand
+          "404": Not found
+      - method: DELETE
+        path: /api/v1/brands/{id}
+        description: Delete a brand (tenant-scoped)
+        auth_required: true
+        response_schema:
+          "200": Success
+          "404": Not found
+    depends_on:
+      - User Authentication
+
+  - name: Category Management
+    description: CRUD operations for categories, isolated by TenantId
+    files:
+      - API/Controllers/CategoriesController.cs
+      - API/Entities/Category.cs
+    endpoints:
+      - method: POST
+        path: /api/v1/categories
+        description: Create a new category for the current tenant
+        auth_required: true
+        request_schema:
+          headers:
+            tenant: string
+            Authorization: Bearer token
+          body:
+            name: string
+        response_schema:
+          "200": Category
+          "400": Validation error
+      - method: GET
+        path: /api/v1/categories
+        description: List all categories for the current tenant
+        auth_required: true
+        response_schema:
+          "200": Category[]
+      - method: GET
+        path: /api/v1/categories/{id}
+        description: Get category by ID (tenant-scoped)
+        auth_required: true
+        response_schema:
+          "200": Category
+          "404": Not found
+      - method: PUT
+        path: /api/v1/categories/{id}
+        description: Update a category (tenant-scoped)
+        auth_required: true
+        response_schema:
+          "200": Category
+          "404": Not found
+      - method: DELETE
+        path: /api/v1/categories/{id}
+        description: Delete a category (tenant-scoped)
+        auth_required: true
+        response_schema:
+          "200": Success
+          "404": Not found
+    depends_on:
+      - User Authentication
+
+known_limitations:
+  - issue: TenantResolver middleware may not return a structured error if the tenant header is missing or tenant is not found
+    location: API/Middleware/TenantResolver.cs
+    impact: Requests without a valid tenant header may behave unexpectedly
+  - issue: No pagination on list endpoints
+    location: All GET list endpoints
+    impact: Large datasets may cause performance issues
